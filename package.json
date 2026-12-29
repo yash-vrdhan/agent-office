@@ -1,0 +1,14 @@
+{
+  "name": "agent-office",
+  "version": "1.0.0",
+  "description": "A 3D blocky office where your Claude Code agents come to life. See what every session is doing, and click one to open its chat.",
+  "type": "module",
+  "bin": { "agent-office": "server.mjs" },
+  "files": ["server.mjs", "lib", "public"],
+  "scripts": { "start": "node server.mjs", "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "git+https://github.com/yash-vrdhan/agent-office.git" },
+  "homepage": "https://github.com/yash-vrdhan/agent-office#readme",
+  "keywords": ["claude", "claude-code", "ai-agents", "voxel", "pixel-art", "dashboard"],
+  "license": "MIT"
+}

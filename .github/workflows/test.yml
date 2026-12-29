@@ -1,0 +1,36 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    name: ${{ matrix.os }}, Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+        node: [20, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - name: Package, install and start it like a friend would
+        shell: bash
+        run: |
+          npm pack --silent
+          mkdir ../friend && cd ../friend && npm init -y >/dev/null
+          npm install --silent ../agent-office/agent-office-*.tgz
+          npx agent-office --help
+          npx agent-office --no-open > out.txt 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4517/hello && break; sleep 0.5; done
+          curl -sf http://127.0.0.1:4517/ | grep -q "Agent Office"
+      - name: Session links reach the app
+        if: runner.os != 'macOS'
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then command -v xdg-open || (sudo apt-get update -q && sudo apt-get install -yq xdg-utils); export DISPLAY=:0; fi
+          node .github/check-links.mjs
